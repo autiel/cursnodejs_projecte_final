@@ -5,8 +5,8 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-} from 'class-validator';
-import { USER_ROLES, type UserRole } from '../user.model';
+} from "class-validator";
+import { USER_ROLES, type UserRole } from "../user.model";
 
 export class UpdateUserDto {
   @IsOptional()

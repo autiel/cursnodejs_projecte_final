@@ -1,93 +1,67 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import type { CreateUserDto } from './dto/create-user.dto';
-import type { FindUsersQueryDto } from './dto/find-users-query.dto';
-import type { UpdateUserDto } from './dto/update-user.dto';
-import { User } from './user.model';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import type { CreateUserDto } from "./dto/create-user.dto";
+import type { FindUsersQueryDto } from "./dto/find-users-query.dto";
+import type { UpdateUserDto } from "./dto/update-user.dto";
+import { User } from "./user.model";
 
 @Injectable()
 export class UsersService {
-  private users: User[] = [
-    {
-      id: 1,
-      name: 'Anna Serra',
-      email: 'anna@example.com',
-      role: 'member',
-      active: true,
-      createdAt: new Date().toISOString(),
-    },
-  ];
+  constructor(
+    @InjectRepository(User)
+    private readonly usersRepository: Repository<User>,
+  ) {}
 
-  findAll(query: FindUsersQueryDto): User[] {
+  findAll(query: FindUsersQueryDto): Promise<User[]> {
     const { active, role } = query;
+    const where: Partial<User> = {};
 
-    return this.users.filter((user) => {
-      const matchesActive = active === undefined || user.active === active;
-      const matchesRole = role === undefined || user.role === role;
+    if (active !== undefined) {
+      where.active = active;
+    }
 
-      return matchesActive && matchesRole;
-    });
+    if (role !== undefined) {
+      where.role = role;
+    }
+    return this.usersRepository.find({ where });
   }
 
-  findOne(id: number): User {
-    const user = this.users.find((currentUser) => currentUser.id === id);
-
+  async findOne(id: number): Promise<User> {
+    const user = await this.usersRepository.findOneBy({ id });
     if (!user) {
       throw new NotFoundException(`User with id ${id} not found`);
     }
-
     return user;
   }
 
-  create(createUserDto: CreateUserDto): User {
-    const newUser: User = {
-      id: this.users.length + 1,
+  create(createUserDto: CreateUserDto): Promise<User> {
+    const newUser = this.usersRepository.create({
       name: createUserDto.name,
       email: createUserDto.email,
       role: createUserDto.role,
       active: true,
       createdAt: new Date().toISOString(),
-    };
-
-    this.users.push(newUser);
-
-    return newUser;
+    });
+    return this.usersRepository.save(newUser);
   }
 
-  update(id: number, updateUserDto: UpdateUserDto): User {
-    const userIndex = this.users.findIndex((user) => user.id === id);
-
-    if (userIndex === -1) {
-      throw new NotFoundException(`User with id ${id} not found`);
-    }
-
-    const currentUser = this.users[userIndex];
+  async update(id: number, updateUserDto: UpdateUserDto): Promise<User> {
+    const user = await this.findOne(id);
     const {
-      name = currentUser.name,
-      email = currentUser.email,
-      role = currentUser.role,
-      active = currentUser.active,
+      name = user.name,
+      email = user.email,
+      role = user.role,
+      active = user.active,
     } = updateUserDto;
-
-    this.users[userIndex] = {
-      ...currentUser,
-      name,
-      email,
-      role,
-      active,
-    };
-
-    return this.users[userIndex];
+    return this.usersRepository.save({ ...user, name, email, role, active });
+    /*
+    return this.update(id, updateUserDto); // Una altra manera
+    */
   }
 
-  remove(id: number): User {
-    const userIndex = this.users.findIndex((user) => user.id === id);
-
-    if (userIndex === -1) {
-      throw new NotFoundException(`User with id ${id} not found`);
-    }
-
-    const [deletedUser] = this.users.splice(userIndex, 1);
-
-    return deletedUser;
+  async remove(id: number): Promise<User> {
+    const user = await this.findOne(id);
+    return this.usersRepository.remove(user);
   }
 }
