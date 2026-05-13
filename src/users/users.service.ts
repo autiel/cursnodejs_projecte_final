@@ -105,7 +105,7 @@ export class UsersService {
         {
           role: "system",
           content:
-            "Extract resource assignment ids from the user command. Return only JSON with",
+            "Extract resource assignment ids from the user command. Return only JSON with userId and resourceId",
         },
         {
           role: "user",
