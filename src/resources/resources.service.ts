@@ -1,16 +1,24 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { Resource } from "./resources.model";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { Resource } from "./resource.model";
+import { User } from "../users/user.model";
 import { Repository, FindOptionsWhere } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import type { FindResourcesQueryDto } from "./dto/find-resources-query.dto";
 import type { CreateResourceDto } from "./dto/create-resource.dto";
 import type { UpdateResourceDto } from "./dto/update-resource.dto";
+import { AssignResourceDto } from "./dto/assign-resource.dto";
 
 @Injectable()
 export class ResourcesService {
   constructor(
     @InjectRepository(Resource)
     private readonly resourcesRepository: Repository<Resource>,
+    @InjectRepository(User)
+    private readonly usersRepository: Repository<User>,
   ) {}
 
   async findAll(query: FindResourcesQueryDto): Promise<Resource[]> {
@@ -76,5 +84,31 @@ export class ResourcesService {
   async remove(id: number): Promise<Resource> {
     const resource = await this.findOne(id);
     return this.resourcesRepository.remove(resource);
+  }
+  // Falta procedimiento async assign (id: number, userId: number): Promise<Resource> {
+
+  async assign(
+    id: number,
+    assignResourceDTO: AssignResourceDto,
+  ): Promise<Resource> {
+    const resource = await this.findOne(id);
+    const user = await this.usersRepository.findOneBy({
+      id: assignResourceDTO.userId,
+    });
+    if (!user) {
+      throw new NotFoundException(
+        `Usuari amb id ${assignResourceDTO.userId} no trobat`,
+      );
+    }
+
+    if (resource.status === "assigned") {
+      throw new BadRequestException(`Recurs amb id ${id} ja està assignat`);
+    }
+    const assignedResource = this.resourcesRepository.create({
+      ...resource,
+      assignedToUserId: user.id,
+      status: "assigned",
+    });
+    return this.resourcesRepository.save(assignedResource);
   }
 }

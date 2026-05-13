@@ -15,6 +15,7 @@ export const RESOURCE_TYPES = [
 export const RESOURCE_STATUS = ["available", "assigned"] as const;
 export type ResourceType = (typeof RESOURCE_TYPES)[number];
 export type ResourceStatus = (typeof RESOURCE_STATUS)[number];
+
 @Entity()
 export class Resource {
   @PrimaryGeneratedColumn()

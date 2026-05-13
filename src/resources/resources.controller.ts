@@ -10,7 +10,7 @@ import {
   Query,
 } from "@nestjs/common";
 
-import type { Resource } from "./resources.model";
+import type { Resource } from "./resource.model";
 import { ResourcesService } from "./resources.service";
 import { CreateResourceDto } from "./dto/create-resource.dto";
 import { FindResourcesQueryDto } from "./dto/find-resources-query.dto";
