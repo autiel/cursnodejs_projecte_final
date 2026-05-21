@@ -23,6 +23,9 @@ export class ResourcesService {
 
   async findAll(query: FindResourcesQueryDto): Promise<Resource[]> {
     const { status, type } = query;
+    const assignedToUserIdRaw = (
+      query as unknown as { assignedToUserId?: string | number }
+    ).assignedToUserId;
     const where: FindOptionsWhere<Resource> = {};
 
     if (status !== undefined) {
@@ -31,6 +34,16 @@ export class ResourcesService {
 
     if (type !== undefined) {
       where.type = type;
+    }
+
+    if (assignedToUserIdRaw !== undefined) {
+      const parsed = Number(assignedToUserIdRaw);
+      if (!Number.isFinite(parsed) || Number.isNaN(parsed)) {
+        throw new BadRequestException(
+          "assignedToUserId ha de ser un nombre vàlid",
+        );
+      }
+      where.assignedToUserId = parsed;
     }
 
     return this.resourcesRepository.find({ where });
@@ -110,5 +123,19 @@ export class ResourcesService {
       status: "assigned",
     });
     return this.resourcesRepository.save(assignedResource);
+  }
+  async release(id: number): Promise<Resource> {
+    const resource = await this.findOne(id);
+    if (resource.status === "available") {
+      throw new BadRequestException(
+        `Recurs amb id ${id} ja està disponible. No el podem alliberar`,
+      );
+    }
+    const releasedResource = this.resourcesRepository.create({
+      ...resource,
+      assignedToUserId: null,
+      status: "available",
+    });
+    return this.resourcesRepository.save(releasedResource);
   }
 }

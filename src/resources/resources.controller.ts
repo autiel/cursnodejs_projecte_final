@@ -15,6 +15,7 @@ import { ResourcesService } from "./resources.service";
 import { CreateResourceDto } from "./dto/create-resource.dto";
 import { FindResourcesQueryDto } from "./dto/find-resources-query.dto";
 import { UpdateResourceDto } from "./dto/update-resource.dto";
+import { AssignResourceDto } from "./dto/assign-resource.dto";
 
 @Controller("resources")
 export class ResourcesController {
@@ -41,6 +42,19 @@ export class ResourcesController {
     @Body() updateResourceDto: UpdateResourceDto,
   ): Promise<Resource> {
     return this.resourcesService.update(id, updateResourceDto);
+  }
+
+  @Patch(":id/assign")
+  assign(
+    @Param("id", ParseIntPipe) id: number,
+    @Body() assignResourceDTO: AssignResourceDto,
+  ): Promise<Resource> {
+    return this.resourcesService.assign(id, assignResourceDTO);
+  }
+
+  @Patch(":id/release")
+  release(@Param("id", ParseIntPipe) id: number): Promise<Resource> {
+    return this.resourcesService.release(id);
   }
 
   @Delete(":id")

@@ -13,6 +13,7 @@ import type { FindUsersQueryDto } from "./dto/find-users-query.dto";
 import type { UpdateUserDto } from "./dto/update-user.dto";
 import { User } from "./user.model";
 import type { Resource } from "../resources/resource.model";
+import type { FindResourcesQueryDto } from "../resources/dto/find-resources-query.dto";
 import { ResourcesService } from "../resources/resources.service";
 import { ParseResourceAssignmentDto } from "./dto/parse-resource-assignment.dto";
 
@@ -80,6 +81,13 @@ export class UsersService {
   }
 
   async remove(id: number): Promise<User> {
+    // Eliminar recursos assignats a l'usuari abans d'eliminar-lo
+    const resources = await this.resourcesService.findAll({
+      assignedToUserId: id,
+    });
+    for (const resource of resources) {
+      await this.resourcesService.release(resource.id);
+    }
     const user = await this.findOne(id);
     return this.usersRepository.remove(user);
   }

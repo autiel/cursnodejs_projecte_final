@@ -10,4 +10,7 @@ export class FindResourcesQueryDto {
   @IsOptional()
   @IsIn(RESOURCE_STATUS)
   status?: ResourceStatus;
+
+  @IsOptional()
+  assignedToUserId?: number;
 }

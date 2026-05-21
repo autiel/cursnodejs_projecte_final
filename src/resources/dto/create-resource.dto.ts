@@ -11,7 +11,7 @@ export class CreateResourceDto {
   type!: ResourceType;
 
   @IsIn(RESOURCE_STATUS)
-  status!: ResourceStatus;
+  status?: ResourceStatus = "available";
 
   @IsString()
   @IsNotEmpty()
